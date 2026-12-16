@@ -1,8 +1,25 @@
 /** 129. 시트 표 → 문서 표 */
 function sheetToDocTable() {
-  const values = SpreadsheetApp.getActiveSheet().getDataRange().getDisplayValues();
-  if (values.length === 0) { SpreadsheetApp.getUi().alert('시트가 비어 있어요.'); return; }
+  const values = getActiveSheetSafe_().getDataRange().getDisplayValues();
+  if (values.length === 0) { alertSafe_('시트가 비어 있어요.'); return; }
   const doc = DocumentApp.create('시트에서 가져온 표 ' + new Date().toLocaleDateString('ko-KR'));
   doc.getBody().appendTable(values);
-  SpreadsheetApp.getUi().alert('문서를 만들었어요:\n' + doc.getUrl());
+  alertSafe_('문서를 만들었어요:\n' + doc.getUrl());
+}
+
+// [수정 2026-12-16] 실행 URL·예약 실행처럼 열린 화면이 없으면 '열린 탭'이 비어 오류가 납니다.
+// 그럴 때는 첫 번째 탭을 씁니다.
+function getActiveSheetSafe_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return SpreadsheetApp.getActiveSheet() || ss.getActiveSheet() || ss.getSheets()[0];
+}
+
+// [수정 2026-12-16] 화면이 없을 때(실행 URL·예약 실행)는 알림창 대신 실행 기록(로그)에 남깁니다.
+function alertSafe_() {
+  try {
+    const ui = SpreadsheetApp.getUi();
+    return ui.alert.apply(ui, arguments);
+  } catch (e) {
+    Logger.log(Array.prototype.slice.call(arguments).join(' '));
+  }
 }

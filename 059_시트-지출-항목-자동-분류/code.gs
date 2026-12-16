@@ -2,7 +2,7 @@
 const CATEGORIES = ['식비', '교통', '쇼핑', '문화', '건강', '주거', '기타'];
 
 function classifyExpenses() {
-  const sheet = SpreadsheetApp.getActiveSheet();
+  const sheet = getActiveSheetSafe_();
   const last = sheet.getLastRow();
   for (let r = 2; r <= last; r++) {
     const memo = sheet.getRange(r, 1).getValue();
@@ -26,4 +26,11 @@ function askGemini_(prompt) {
   });
   if (res.getResponseCode() !== 200) throw new Error('Gemini 호출 실패: ' + res.getContentText());
   return JSON.parse(res.getContentText()).candidates[0].content.parts[0].text;
+}
+
+// [수정 2026-12-16] 실행 URL·예약 실행처럼 열린 화면이 없으면 '열린 탭'이 비어 오류가 납니다.
+// 그럴 때는 첫 번째 탭을 씁니다.
+function getActiveSheetSafe_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return SpreadsheetApp.getActiveSheet() || ss.getActiveSheet() || ss.getSheets()[0];
 }

@@ -2,7 +2,7 @@
  * 037. A열 숫자 중 이상한 값을 AI가 찾아 메모 달기 (Gemini 사용)
  */
 function checkNumbers() {
-  const sheet = SpreadsheetApp.getActiveSheet();
+  const sheet = getActiveSheetSafe_();
   const last = sheet.getLastRow();
   if (last < 3) throw new Error('A열에 숫자를 3개 이상 넣어 주세요.');
   const values = sheet.getRange(1, 1, last, 1).getValues().map(function (r) { return r[0]; });
@@ -37,4 +37,11 @@ function askGemini_(prompt) {
   });
   if (res.getResponseCode() !== 200) throw new Error('Gemini 호출 실패: ' + res.getContentText());
   return JSON.parse(res.getContentText()).candidates[0].content.parts[0].text;
+}
+
+// [수정 2026-12-16] 실행 URL·예약 실행처럼 열린 화면이 없으면 '열린 탭'이 비어 오류가 납니다.
+// 그럴 때는 첫 번째 탭을 씁니다.
+function getActiveSheetSafe_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return SpreadsheetApp.getActiveSheet() || ss.getActiveSheet() || ss.getSheets()[0];
 }

@@ -14,7 +14,7 @@ function makeSlidesFromDoc() {
     if (shapes[0]) shapes[0].getText().setText(s.title);
     if (shapes[1]) shapes[1].getText().setText(s.bullets.join('\n'));
   });
-  DocumentApp.getUi().alert('슬라이드를 만들었어요:\n' + pres.getUrl());
+  alertSafe_('슬라이드를 만들었어요:\n' + pres.getUrl());
 }
 
 // ---- 공통 도우미 (001번과 같은 방식) ----
@@ -36,4 +36,14 @@ function askClaude_(prompt) {
   });
   if (res.getResponseCode() !== 200) throw new Error('Claude 호출 실패: ' + res.getContentText());
   return JSON.parse(res.getContentText()).content[0].text;
+}
+
+// [수정 2026-12-16] 화면이 없을 때(실행 URL·예약 실행)는 알림창 대신 실행 기록(로그)에 남깁니다.
+function alertSafe_() {
+  try {
+    const ui = DocumentApp.getUi();
+    return ui.alert.apply(ui, arguments);
+  } catch (e) {
+    Logger.log(Array.prototype.slice.call(arguments).join(' '));
+  }
 }

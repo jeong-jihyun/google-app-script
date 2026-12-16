@@ -5,7 +5,7 @@ function onOpen() {
 
 function simplifySelection() {
   const sel = DocumentApp.getActiveDocument().getSelection();
-  if (!sel) { DocumentApp.getUi().alert('먼저 바꿀 글을 드래그해서 고르세요.'); return; }
+  if (!sel) { alertSafe_('먼저 바꿀 글을 드래그해서 고르세요.'); return; }
   sel.getRangeElements().forEach(function (el) {
     if (el.getElement().editAsText === undefined) return;
     const text = el.getElement().asText();
@@ -33,4 +33,14 @@ function askClaude_(prompt) {
   });
   if (res.getResponseCode() !== 200) throw new Error('Claude 호출 실패: ' + res.getContentText());
   return JSON.parse(res.getContentText()).content[0].text;
+}
+
+// [수정 2026-12-16] 화면이 없을 때(실행 URL·예약 실행)는 알림창 대신 실행 기록(로그)에 남깁니다.
+function alertSafe_() {
+  try {
+    const ui = DocumentApp.getUi();
+    return ui.alert.apply(ui, arguments);
+  } catch (e) {
+    Logger.log(Array.prototype.slice.call(arguments).join(' '));
+  }
 }

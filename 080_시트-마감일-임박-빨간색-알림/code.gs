@@ -1,6 +1,6 @@
 /** 080. 마감 3일 이내 줄을 빨갛게 칠하고 메일로 알림 */
 function highlightDeadlines() {
-  const sheet = SpreadsheetApp.getActiveSheet();
+  const sheet = getActiveSheetSafe_();
   const rows = sheet.getDataRange().getValues();
   const today = new Date(); today.setHours(0, 0, 0, 0);
   let count = 0;
@@ -15,4 +15,11 @@ function highlightDeadlines() {
   if (count > 0) {
     MailApp.sendEmail(Session.getActiveUser().getEmail(), '[마감 임박] ' + count + '건', '마감이 3일 이내인 할 일이 ' + count + '건 있습니다. 시트를 확인하세요.');
   }
+}
+
+// [수정 2026-12-16] 실행 URL·예약 실행처럼 열린 화면이 없으면 '열린 탭'이 비어 오류가 납니다.
+// 그럴 때는 첫 번째 탭을 씁니다.
+function getActiveSheetSafe_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return SpreadsheetApp.getActiveSheet() || ss.getActiveSheet() || ss.getSheets()[0];
 }

@@ -15,7 +15,7 @@ function openSidebar() {
 
 // 화면(Sidebar.html)에서 부르는 함수: 질문과 선택한 칸의 글을 AI에게 보냅니다.
 function ask(question) {
-  const cell = SpreadsheetApp.getActiveRange().getValue();
+  const cell = getSelectedRangeSafe_().getValue();
   const prompt = '다음 칸의 내용을 참고해서 한국어로 짧게 답해 줘.\n[칸 내용] ' + cell + '\n[질문] ' + question;
   return askGemini_(prompt);
 }
@@ -36,4 +36,11 @@ function askGemini_(prompt) {
   });
   if (res.getResponseCode() !== 200) throw new Error('Gemini 호출 실패: ' + res.getContentText());
   return JSON.parse(res.getContentText()).candidates[0].content.parts[0].text;
+}
+
+// [수정 2026-12-16] 선택한 칸이 없으면(실행 URL·예약 실행 등) 알아보기 쉬운 오류를 냅니다.
+function getSelectedRangeSafe_() {
+  const range = SpreadsheetApp.getActiveRange();
+  if (!range) throw new Error('선택한 칸이 없습니다. 시트를 열고 칸을 고른 뒤 메뉴나 편집기에서 실행하세요.');
+  return range;
 }

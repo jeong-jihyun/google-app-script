@@ -1,6 +1,6 @@
 /** 061. 글 주제 → 제목 후보 3개 (A열 주제, B열에 결과) */
 function makeTitles() {
-  const sheet = SpreadsheetApp.getActiveSheet();
+  const sheet = getActiveSheetSafe_();
   const last = sheet.getLastRow();
   for (let r = 2; r <= last; r++) {
     const topic = sheet.getRange(r, 1).getValue();
@@ -25,4 +25,11 @@ function askClaude_(prompt) {
   });
   if (res.getResponseCode() !== 200) throw new Error('Claude 호출 실패: ' + res.getContentText());
   return JSON.parse(res.getContentText()).content[0].text;
+}
+
+// [수정 2026-12-16] 실행 URL·예약 실행처럼 열린 화면이 없으면 '열린 탭'이 비어 오류가 납니다.
+// 그럴 때는 첫 번째 탭을 씁니다.
+function getActiveSheetSafe_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return SpreadsheetApp.getActiveSheet() || ss.getActiveSheet() || ss.getSheets()[0];
 }

@@ -3,7 +3,7 @@
  * 시트 전체 표를 AI에게 보여 주고, 요약 보고서를 내 메일로 보냅니다.
  */
 function sendMonthlyReport() {
-  const sheet = SpreadsheetApp.getActiveSheet();
+  const sheet = getActiveSheetSafe_();
   const rows = sheet.getDataRange().getDisplayValues();
   if (rows.length < 2) throw new Error('데이터가 없습니다. 2행부터 숫자를 적어 주세요.');
 
@@ -44,4 +44,11 @@ function parseJson_(text) {
   const m = text.match(/[\[{][\s\S]*[\]}]/);
   if (!m) throw new Error('JSON 형태의 답이 아닙니다: ' + text);
   return JSON.parse(m[0]);
+}
+
+// [수정 2026-12-16] 실행 URL·예약 실행처럼 열린 화면이 없으면 '열린 탭'이 비어 오류가 납니다.
+// 그럴 때는 첫 번째 탭을 씁니다.
+function getActiveSheetSafe_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return SpreadsheetApp.getActiveSheet() || ss.getActiveSheet() || ss.getSheets()[0];
 }

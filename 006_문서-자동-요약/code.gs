@@ -21,7 +21,7 @@ function summarizeThisDoc() {
   const text = body.getText().substring(0, 12000); // 너무 길면 앞부분만
 
   if (text.trim().length < 50) {
-    DocumentApp.getUi().alert('요약할 내용이 너무 짧습니다.');
+    alertSafe_('요약할 내용이 너무 짧습니다.');
     return;
   }
 
@@ -53,4 +53,14 @@ function askClaude_(prompt) {
     throw new Error('Claude 호출 실패: ' + res.getContentText());
   }
   return JSON.parse(res.getContentText()).content[0].text;
+}
+
+// [수정 2026-12-16] 화면이 없을 때(실행 URL·예약 실행)는 알림창 대신 실행 기록(로그)에 남깁니다.
+function alertSafe_() {
+  try {
+    const ui = DocumentApp.getUi();
+    return ui.alert.apply(ui, arguments);
+  } catch (e) {
+    Logger.log(Array.prototype.slice.call(arguments).join(' '));
+  }
 }
