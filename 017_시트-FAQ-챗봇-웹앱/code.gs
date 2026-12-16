@@ -17,7 +17,7 @@ function doGet() {
 }
 
 function answerFromFaq(question) {
-  const sheet = SpreadsheetApp.getActive().getSheetByName('FAQ');
+  const sheet = sheetByNameSafe_(SpreadsheetApp.getActive(), 'FAQ');
   const rows = sheet.getDataRange().getValues().slice(1);
   const faq = rows.map(function (r) { return 'Q: ' + r[0] + '\nA: ' + r[1]; }).join('\n\n');
 
@@ -53,4 +53,11 @@ function getOrCreateSheet_(name, header) {
   let sheet = ss.getSheetByName(name);
   if (!sheet) { sheet = ss.insertSheet(name); sheet.appendRow(header); }
   return sheet;
+}
+
+// [수정 2026-12-16] 이름으로 찾는 탭이 없으면 알 수 없는 null 오류 대신 쉬운 안내를 냅니다.
+function sheetByNameSafe_(ss, name) {
+  const sh = ss.getSheetByName(name);
+  if (!sh) throw new Error('「' + name + '」 탭이 없습니다. 시트 아래쪽 탭 이름을 「' + name + '」(으)로 바꾸거나 새로 만들어 주세요.');
+  return sh;
 }

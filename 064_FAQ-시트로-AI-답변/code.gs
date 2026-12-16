@@ -1,9 +1,9 @@
 /** 064. 'FAQ' 탭(A열 질문, B열 답)을 참고해 새 질문에 답하기 */
 function answerFromFaq() {
   const ss = SpreadsheetApp.getActive();
-  const faq = ss.getSheetByName('FAQ').getDataRange().getValues()
+  const faq = sheetByNameSafe_(ss, 'FAQ').getDataRange().getValues()
     .map(function (row) { return 'Q: ' + row[0] + '\nA: ' + row[1]; }).join('\n\n');
-  const ask = ss.getSheetByName('질문');
+  const ask = sheetByNameSafe_(ss, '질문');
   const last = ask.getLastRow();
   for (let r = 2; r <= last; r++) {
     const q = ask.getRange(r, 1).getValue();
@@ -28,4 +28,11 @@ function askClaude_(prompt) {
   });
   if (res.getResponseCode() !== 200) throw new Error('Claude 호출 실패: ' + res.getContentText());
   return JSON.parse(res.getContentText()).content[0].text;
+}
+
+// [수정 2026-12-16] 이름으로 찾는 탭이 없으면 알 수 없는 null 오류 대신 쉬운 안내를 냅니다.
+function sheetByNameSafe_(ss, name) {
+  const sh = ss.getSheetByName(name);
+  if (!sh) throw new Error('「' + name + '」 탭이 없습니다. 시트 아래쪽 탭 이름을 「' + name + '」(으)로 바꾸거나 새로 만들어 주세요.');
+  return sh;
 }
